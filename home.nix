@@ -64,6 +64,9 @@
     # the incoming nicolai.kallis@meanwave.com, and this one was kept on
     # request, so it is the one exception to "incoming wins".
     settings.credential.helper = "store";
+    # The generated config is read-only, so `git lfs install` cannot write its
+    # filter settings into it; this writes them and installs git-lfs.
+    lfs.enable = true;
     ignores = [
       "**/.claude/settings.local.json"
       "*.codex" # was already in this machine's ~/.config/git/ignore
@@ -122,6 +125,28 @@
   # home.sessionVariables above take effect) and the direnv hook.
   home.file.".bashrc".source =
     config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dotfiles/bash/bashrc";
+
+  # Google Drive at ~/gdrive, mounted at login. Uses the Arch rclone and the
+  # setuid /usr/bin/fusermount3: Nix's fusermount3 is not setuid and cannot
+  # mount as a normal user. The remote itself lives in
+  # ~/.config/rclone/rclone.conf (holds the OAuth token, not tracked here).
+  systemd.user.services.rclone-gdrive = {
+    Unit = {
+      Description = "Mount Google Drive (rclone remote gdrive:) at ~/gdrive";
+      After = [ "network-online.target" ];
+      Wants = [ "network-online.target" ];
+    };
+    Service = {
+      Type = "notify";
+      ExecStartPre = "/usr/bin/mkdir -p %h/gdrive";
+      ExecStart = "/usr/bin/rclone mount gdrive: %h/gdrive --vfs-cache-mode writes";
+      ExecStop = "/usr/bin/fusermount3 -u %h/gdrive";
+      Restart = "on-failure";
+      RestartSec = 10;
+      Environment = [ "PATH=/usr/bin" ];
+    };
+    Install.WantedBy = [ "default.target" ];
+  };
 
   # Lets `home-manager` itself be run without `nix run`.
   programs.home-manager.enable = true;

@@ -42,3 +42,7 @@ command -v direnv >/dev/null && eval "$(direnv hook bash)"
 
 # official repo explicitly states that this needs to be at the end of .bashrc
 eval "$(zoxide init bash)"
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/nak/.local/bin:$PATH"

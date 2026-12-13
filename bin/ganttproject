@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# GanttProject 3.3 on JDK 21 + JavaFX 21.
+# The AUR launcher (/opt/ganttproject/ganttproject) uses the system JavaFX
+# (java-openjfx 28), which removed com.sun.javafx.PlatformUtil.isEmbedded():
+# the JavaFX task table then stays empty. Needs: jdk21-openjdk java21-openjfx-bin
+set -euo pipefail
+
+GP_HOME=/opt/ganttproject
+JVM=/usr/lib/jvm/java-21-openjdk
+JFX_MODULES=$(ls "$JVM"/lib/javafx.*.jar | paste -sd:)
+
+exports=()
+for p in javafx.controls/com.sun.javafx.scene.control.behavior javafx.base/com.sun.javafx \
+         javafx.base/com.sun.javafx.event javafx.base/com.sun.javafx.logging \
+         javafx.controls/com.sun.javafx.scene.control javafx.controls/com.sun.javafx.scene.control.skin \
+         javafx.controls/com.sun.javafx.scene.control.skin.resources \
+         javafx.controls/com.sun.javafx.scene.control.inputmap \
+         javafx.graphics/com.sun.javafx.scene.traversal javafx.graphics/com.sun.javafx.scene \
+         javafx.graphics/com.sun.javafx.tk javafx.graphics/com.sun.javafx.util; do
+  exports+=(--add-exports "$p=ALL-UNNAMED")
+done
+
+LOG_DIR=~/.ganttproject.d/logs
+mkdir -p "$LOG_DIR"
+
+export CLASSPATH="$GP_HOME/eclipsito.jar:$GP_HOME/lib/slf4j-api-2.0.4.jar:$GP_HOME/lib/slf4j-jdk14-2.0.4.jar:$GP_HOME"
+exec "$JVM/bin/java" -Dgpcloud=prod -Dorg.jooq.no-logo=true -Xmx2048m \
+  -Djava.library.path="$JVM/lib" --module-path="$JFX_MODULES" --add-modules=ALL-MODULE-PATH \
+  "${exports[@]}" \
+  --add-opens java.desktop/sun.swing=ALL-UNNAMED --add-opens java.desktop/sun.awt.X11=ALL-UNNAMED \
+  -Duser.dir="$PWD" com.bardsoftware.eclipsito.Launch \
+  --app net.sourceforge.ganttproject.GanttProject \
+  --version-dirs "$GP_HOME/plugins:$HOME/.ganttproject.d/updates" \
+  -log true -log_file "$LOG_DIR/.ganttproject-$(date +%Y%m%d%H%M%S).log" "$@"

@@ -1,20 +1,10 @@
 -- Refer to the wiki for more information.
 -- https://wiki.hypr.land/Configuring/
 --
--- Migrated from hyprland.conf (hyprlang) to the Lua config format.
--- hyprlang is deprecated as of Hyprland 0.55 and is dropped in an upcoming
--- release; see https://hypr.land/news/26_lua/
---
--- You can split this configuration into multiple files.
--- Create your files separately and then require them like this:
--- require("myColors")
-
-
 ------------------
 ---- MONITORS ----
 ------------------
 
--- See https://wiki.hypr.land/Configuring/Basics/Monitors/
 -- Layout left-to-right: 1440p dock monitor | 1080p USB-C monitor | laptop panel
 hl.monitor({ output = "eDP-1", mode = "1920x1080", position = "4480x0", scale = 1 })
 
@@ -69,10 +59,7 @@ local terminal    = "kitty"
 local fileManager = "dolphin"
 local menu        = "wofi --show drun"
 local browser     = "firefox"
-
--- window rules
--- hl.window_rule({ match = { class = "firefox" }, workspace = "special:ai silent" })
-
+local email       = "thunderbird"
 
 -------------------
 ---- AUTOSTART ----
@@ -84,20 +71,12 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hyprlock")
     hl.exec_cmd("dunst & waybar & hyprpaper")
 
-    -- Terminal
-    hl.exec_cmd(terminal, { workspace = "1 silent" })
-
-    -- Firefox working space
-    hl.exec_cmd(browser, { workspace = "2 silent" })
-
-    -- GPT / AI assistance screen
-    -- hl.exec_cmd(browser .. " --new-window https://chatgpt.com", { workspace = "3 silent" })
-
-    -- Docs window
-    hl.exec_cmd("obsidian", { workspace = "4 silent" })
-
-    -- Email client
-    hl.exec_cmd("thunderbird", { workspace = "5 silent" })
+    -- workspace specific startup rules
+    hl.exec_cmd(browser,    { workspace = "2 silent" })
+    hl.exec_cmd(browser,    { workspace = "3 silent" })
+    hl.exec_cmd("obsidian", { workspace = "7 silent" })
+    hl.exec_cmd(email,      { workspace = "8 silent" })
+    hl.exec_cmd(terminal,   { workspace = "10 silent" })
 end)
 
 
@@ -115,7 +94,6 @@ hl.env("HYPRCURSOR_SIZE", "24")
 ---- LOOK AND FEEL ----
 -----------------------
 
--- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
     general = {
         gaps_in  = 5,
@@ -357,8 +335,12 @@ hl.window_rule({
 hl.window_rule({
     name  = "fix-xwayland-drags",
     match = {
-        xwayland = true,
-        float    = true,
+        class      = "^$",
+        title      = "^$",
+        xwayland   = true,
+        float      = true,
+        fullscreen = false,
+        pin        = false,
     },
 
     no_focus = true,

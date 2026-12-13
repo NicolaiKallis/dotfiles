@@ -33,6 +33,26 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
+-- Prose: soft-wrap long lines at word boundaries instead of the global
+-- `wrap = false` that suits code. j/k move by screen line within a wrapped
+-- paragraph, but a count (5j) still jumps real lines so relative numbers work.
+vim.api.nvim_create_autocmd("FileType", {
+  group = augroup("prose"),
+  pattern = { "markdown", "text", "gitcommit" },
+  callback = function(ev)
+    vim.opt_local.wrap = true
+    vim.opt_local.linebreak = true
+    vim.opt_local.breakindent = true
+    vim.opt_local.breakindentopt = "list:-1" -- hang wrapped list items under their text
+    vim.opt_local.colorcolumn = "" -- the 100/110 rulers are for code formatters
+    for _, key in ipairs({ "j", "k" }) do
+      vim.keymap.set({ "n", "x" }, key, function()
+        return vim.v.count == 0 and "g" .. key or key
+      end, { buffer = ev.buf, expr = true, silent = true })
+    end
+  end,
+})
+
 -- The CMSIS register description in .vscode is XML; nothing maps that suffix.
 vim.filetype.add({
   extension = { svd = "xml" },
