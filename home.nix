@@ -151,6 +151,11 @@
   # Lets `home-manager` itself be run without `nix run`.
   programs.home-manager.enable = true;
 
+  programs.nh = {
+    enable = true;
+    homeFlake = "${config.home.homeDirectory}/dotfiles";
+  };
+
   # Still outside this file, in rough order of how little they will hurt to
   # move:
   #
@@ -164,4 +169,5 @@
   #
   # Each is `programs.<x>.enable = true;` plus its settings, or the same
   # mkOutOfStoreSymlink trick if you would rather keep the dotfile verbatim.
+
 }

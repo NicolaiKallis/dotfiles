@@ -17,10 +17,16 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Agent skills: plain files, no flake. Pinned by flake.lock.
+    skills-humanlayer = {
+      url = "github:humanlayer/skills";
+      flake = false;
+    };
   };
 
   outputs =
-    { nixpkgs, home-manager, ... }:
+    { nixpkgs, home-manager, ... }@inputs:
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
@@ -36,8 +42,10 @@
         username: homeDirectory:
         home-manager.lib.homeManagerConfiguration {
           inherit pkgs;
+          extraSpecialArgs = { inherit inputs; };
           modules = [
             ./home.nix
+            ./agents/skills.nix
             { home = { inherit username homeDirectory; }; }
           ];
         };

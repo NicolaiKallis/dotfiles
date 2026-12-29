@@ -1,0 +1,26 @@
+# Council configuration. Edit before `council panes` / `council start`.
+topic = "TOPIC"
+prefix = "cx"                 # unique per council: agent names become <prefix>-<agent>
+workspace = ""                # herdr workspace label or id (e.g. "hyend"); empty = the workspace of the current pane
+answer_words = 1200
+critique_words = 800
+notify = "notify-away"        # command run as: <notify> "<title>" "<message>"; empty = none
+
+# Agents in the order they get panes. Remove an entry to leave that agent out.
+# kind = herdr agent kind; args = extra CLI args for that agent.
+[agents.codex]
+kind = "codex"
+args = ["-s", "workspace-write"]
+
+[agents.grok]
+kind = "grok"
+args = ["--permission-mode", "acceptEdits"]
+
+[agents.gemini]
+kind = "agy"
+args = ["--mode", "accept-edits", "--model", "gemini-4-carbon-high"]
+
+[agents.opus]
+kind = "claude"
+# --add-dir <council dir> is added automatically so Claude can read ../inputs without prompts.
+args = ["--model", "claude-opus-5-5", "--permission-mode", "acceptEdits"]
